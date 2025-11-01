@@ -1,11 +1,12 @@
 {
-  "name": "vite-web-extension",
-  "version": "1.4.0",
-  "description": "A simple chrome & firefox extension template with Vite, React, TypeScript and Tailwind CSS.",
-  "license": "MIT",
+  "name": "jlumpe-startpage",
+  "version": "0.1.0",
+  "description": "Personal start page.",
+  "private": true,
+  "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JohnBra/vite-web-extension.git"
+    "url": "https://github.com/jlumpe/startpage2.git"
   },
   "scripts": {
     "build": "vite build --config vite.config.chrome.ts",
