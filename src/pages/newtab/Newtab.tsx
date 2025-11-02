@@ -2,23 +2,56 @@ import React from 'react';
 import logo from '@assets/img/logo.svg';
 import '@pages/newtab/Newtab.css';
 
+import SimplePanel from './SimplePanel';
+
+
 export default function Newtab() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/pages/newtab/Newtab.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React!
-        </a>
-      </header>
-    </div>
-  );
+	return (
+
+	<div className="App">
+		<header className="App-header">
+
+		<div className="widget-grid">
+
+			<SimplePanel title="Welcome">
+				<div className="text-4xl mb-2">72°F</div>
+				<div>Partly Cloudy</div>
+			</SimplePanel>
+
+			<SimplePanel title="Calendar">
+				<div className="text-2xl mb-2">November 1</div>
+				<div>No events today</div>
+			</SimplePanel>
+
+			<SimplePanel title="Tasks">
+				<ul className="text-left space-y-1">
+					<li>Complete project proposal</li>
+					<li>Review pull requests</li>
+					<li>Team meeting at 3pm</li>
+				</ul>
+			</SimplePanel>
+
+			<SimplePanel title="Notes">
+				<div className="text-sm text-left">
+					Quick notes and reminders go here. This is a placeholder for your important information.
+				</div>
+			</SimplePanel>
+
+			<SimplePanel title="News">
+				<div className="text-sm text-left space-y-2">
+					<div>Latest headlines will appear here</div>
+					<div>Technology updates</div>
+				</div>
+			</SimplePanel>
+
+			<SimplePanel title="Stats">
+				<div className="text-2xl mb-2">42</div>
+				<div>Tasks completed this week</div>
+			</SimplePanel>
+		</div>
+
+		</header>
+	</div>
+
+	);
 }
