@@ -14,22 +14,22 @@ interface PartialLayout {
 	maxH?: number | null;
 }
 
-interface LayoutItem extends PartialLayout {
+export interface LayoutItem extends PartialLayout {
 	content: React.ReactNode;
+	className?: string | null;
 }
 
 
 function getLayoutItem(item: LayoutItem | React.ReactNode): LayoutItem {
 	if (React.isValidElement(item))
-		return {content: item};
+		return {content: item, i: item.key};
 	else
 		return item;
 }
 
 
-function buildLayout(items: LayoutItem[]): [ReactGridLayout.Layout[], React.ReactNode[]] {
+function buildLayout(items: LayoutItem[]): ReactGridLayout.Layout[] {
 	const layout: ReactGridLayout.Layout[] = [];
-	const children: React.ReactNode[] = [];
 
 	// Find assigned IDs
 	const assignedKeys = new Set<string>();
@@ -68,12 +68,9 @@ function buildLayout(items: LayoutItem[]): [ReactGridLayout.Layout[], React.Reac
 			minH: item.minH ?? undefined,
 			maxH: item.maxH ?? undefined,
 		});
-		children.push(
-			<div key={i}>{item.content}</div>
-		);
 	}
 
-	return [layout, children];
+	return layout;
 }
 
 
@@ -82,11 +79,15 @@ interface MyGridProps extends GridLayout.ReactGridLayoutProps {
 }
 
 
-export default function MyGrid(props: MyGridProps) {
+export function MyGrid(props: MyGridProps) {
 
 	const {items, ...gridProps} = props;
 	const items2 = items.map(getLayoutItem);
-	const [layout, children] = buildLayout(items2);
+	const layout = buildLayout(items2);
+
+	const children = items2.map((item, index) => (
+		<div key={index} className={item.className ?? ""}>{item.content}</div>
+	));
 
 	return (
 		<GridLayout

@@ -1,19 +1,25 @@
-import logo from '@assets/img/logo.svg';
-import '@pages/newtab/Newtab.css';
+import { SimplePanel } from './widgets/SimplePanel';
+import { TodoistWidget } from './widgets/todoist';
+import { MyGrid } from './grid';
 
-import SimplePanel from './SimplePanel';
-import MyGrid from './MyGrid';
+export default function Newtab() {
 
-export default function Newtab(props: {gridWidth: number}) {
+	const gridWidth = 1500;
 	return (
 
 	<div className="App">
-		<div className="grid-parent" style={{ width: `${props.gridWidth}px` }}>
+		<div className="grid-parent" style={{ width: `${gridWidth}px` }}>
 		<MyGrid
-			width={props.gridWidth}
+			width={gridWidth}
 			cols={6}
 			rowHeight={250}
 			items={[
+
+			// {
+			// 	minW: 2,
+			// 	minH: 2,
+			// 	content: (<TodoistWidget/>),
+			// },
 
 			(<SimplePanel title="Welcome">
 				<div className="text-4xl mb-2">72°F</div>
