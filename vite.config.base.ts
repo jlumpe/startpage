@@ -32,7 +32,7 @@ export const baseBuildOptions: BuildOptions = {
 
 export default defineConfig({
   plugins: [
-    tailwindcss(),
+    // tailwindcss(),
     tsconfigPaths(),
     react(),
     stripDevIcons(isDev),

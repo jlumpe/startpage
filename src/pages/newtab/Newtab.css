@@ -5,24 +5,16 @@
 
 
 .App {
-  text-align: center;
-}
-
-
-.App-header {
-	/* background-color: #282c34; */
+  /* text-align: center; */
 	min-height: 100vh;
+	/* background-color: #282c34; */
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	font-size: calc(10px + 2vmin);
+	padding-top: 150px;
+	/* justify-content: center; */
+	/* font-size: calc(10px + 2vmin); */
 	color: white;
-
-	background-image: url("/backgrounds/bg1.jpg");
-	background-color: #282c34;
-	background-size: cover;
-	background-position: center;
 }
 
 .widget-grid {
@@ -35,18 +27,36 @@
 	padding: 0 1rem;
 }
 
+.grid-parent {
+	/* margin: 150px auto 0; */
+	/* background: grey; */
+}
+
+.grid {
+	background-color: rgba(15, 15, 15, 0.5);
+}
+
+.react-grid-item > .widget-panel {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+}
+
 .widget-panel {
 	background-color: var(--panel-background);
+	/* background-color: white; */
 	backdrop-filter: blur(25px);
 	border-radius: 12px;
 	padding: 1.5rem;
 	border: 1px solid rgba(255, 255, 255, 0.2);
-	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	/* transition: box-shadow 0.2s ease; */
 }
 
 .widget-panel:hover {
 	/* transform: translateY(-4px); */
-	box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+	/* box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); */
 }
 
 .widget-title {
