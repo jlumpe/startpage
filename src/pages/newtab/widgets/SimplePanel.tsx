@@ -1,15 +1,33 @@
-import React from "react";
+import { LayoutItem, LayoutPrefs } from "../grid";
 
 interface SimplePanelProps {
 	title: string;
 	children?: React.ReactNode;
 }
 
-export function SimplePanel(props: SimplePanelProps) {
+
+export function SimplePanelInner(props: SimplePanelProps) {
 	return (
-		<div className="widget-panel">
+		<>
 			<h3 className="widget-title">{props.title}</h3>
 			<div className="widget-content">{props.children}</div>
-		</div>
+		</>
 	);
+}
+
+export function SimplePanel(props: SimplePanelProps) {
+	return (
+		<div className="widget-panel"><SimplePanelInner {...props} /></div>
+	);
+};
+
+
+export function simplePanel(props: SimplePanelProps & LayoutPrefs): LayoutItem {
+	let {className, title, children, ...layout} = props;
+	className = (className ? className + " " : "") + "widget-panel";
+	return {
+		className,
+		content: (<SimplePanelInner title={title}>{children}</SimplePanelInner>),
+		...layout,
+	}
 }
