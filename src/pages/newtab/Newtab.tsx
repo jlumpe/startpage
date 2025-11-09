@@ -1,6 +1,7 @@
 import { SimplePanel, simplePanel } from './widgets/SimplePanel';
-import { iframeWidget } from './widgets/iframe';
 import { MyGrid, LayoutItem } from './grid';
+import { iframeWidget } from './widgets/iframe';
+import { topSitesWidget } from './widgets/topSites';
 
 
 import '@pages/newtab/custom.css';
@@ -31,6 +32,15 @@ export default function Newtab() {
 			minW: 2,
 			minH: 2,
 			x: 4,
+			y: 0,
+		}),
+
+		// Top sites
+		topSitesWidget({
+			maxSites: 12,
+			w: 2,
+			h: 2,
+			x: 2,
 			y: 0,
 		}),
 
