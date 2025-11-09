@@ -8,6 +8,7 @@
 
 :root {
 	--panel-background: rgba(15, 15, 15, .85);
+	--panel-border-radius: 12px;
 	--panel-resize-handle-color: rgba(255, 255, 255, 0.3);
 }
 
@@ -100,7 +101,7 @@ iframe:focus-visible {
 	background-color: var(--panel-background);
 	/* background-color: white; */
 	backdrop-filter: blur(25px);
-	border-radius: 12px;
+	border-radius: var(--panel-border-radius);;
 	padding: 1.5rem;
 	border: 1px solid rgba(255, 255, 255, 0.2);
 	/* transition: box-shadow 0.2s ease; */

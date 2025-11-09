@@ -1,0 +1,37 @@
+.widget-todoist.react-grid-item {
+	background-color: #1e1e1e;
+	border-radius: var(--panel-border-radius);;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+
+	& > .react-resizable-handle:after {
+		border-right-color: var(--panel-resize-handle-color);
+		border-bottom-color: var(--panel-resize-handle-color);
+		border-bottom-right-radius: 5px;
+		width: 10px;
+		height: 10px;
+		right: 5px;
+		bottom: 5px;
+	}
+}
+
+
+.widget-gcal.react-grid-item {
+	background-color: #f0f4f9;
+	border-radius: var(--panel-border-radius);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+
+	& > .react-resizable-handle:after {
+		/* border-right-color: var(--panel-resize-handle-color);
+		border-bottom-color: var(--panel-resize-handle-color); */
+		border-bottom-right-radius: 5px;
+		width: 10px;
+		height: 10px;
+		right: 5px;
+		bottom: 5px;
+	}
+
+	/* & > iframe {
+		frameborder: 0;
+		scrolling: no;
+	} */
+}

@@ -16,17 +16,22 @@ interface LayoutSize {
 	h: number;
 }
 
-export interface LayoutPrefs {
+interface WidgetGridPrefs {
 	className?: string | null;
-	i?: string | null;
-	x?: number | null;
-	y?: number | null;
 	w?: number | null;
 	h?: number | null;
 	minW?: number | null;
 	maxW?: number | null;
 	minH?: number | null;
 	maxH?: number | null;
+}
+
+export interface LayoutSizePos extends LayoutPos, LayoutSize {};
+
+export interface LayoutPrefs extends WidgetGridPrefs {
+	i?: string | null;
+	x?: number | null;
+	y?: number | null;
 }
 
 export interface LayoutItem extends LayoutPrefs {

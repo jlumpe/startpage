@@ -1,19 +1,38 @@
 import { SimplePanel, simplePanel } from './widgets/SimplePanel';
-import { TodoistWidget } from './widgets/todoist';
+import { iframeWidget } from './widgets/iframe';
 import { MyGrid, LayoutItem } from './grid';
+
+
+import '@pages/newtab/custom.css';
+
 
 export default function Newtab() {
 
-	const gridWidth = 1500;
-
+	const gridWidth = 2000;
 
 	const items: (LayoutItem | React.ReactElement)[] = [
 
-		// {
-		// 	minW: 2,
-		// 	minH: 2,
-		// 	content: (<TodoistWidget/>),
-		// },
+		// Todoist
+		iframeWidget({
+			src: 'https://app.todoist.com/app/project/personal-6CrfC2mj2W7q9fhW',
+			title: 'Todoist Widget',
+			className: 'widget-todoist',
+			minW: 2,
+			minH: 2,
+			x: 0,
+			y: 0,
+		}),
+
+		// Google Calendar
+		iframeWidget({
+			src: 'https://calendar.google.com/calendar/embed?height=600&wkst=1&ctz=America%2FLos_Angeles&showPrint=0&mode=AGENDA&showCalendars=0&showTz=0&title&showTitle=0&src=bWpsdW1wZUBnbWFpbC5jb20&src=ZW4udXNhI2hvbGlkYXlAZ3JvdXAudi5jYWxlbmRhci5nb29nbGUuY29t&src=amFyZWRAamFyZWRsdW1wZS5jb20&color=%23f4511e&color=%23e4c441&color=%23039be5',
+			title: 'Google Calendar',
+			className: 'widget-gcal',
+			minW: 2,
+			minH: 2,
+			x: 4,
+			y: 0,
+		}),
 
 		simplePanel({
 			i: "foo",
@@ -22,12 +41,6 @@ export default function Newtab() {
 				<div className="text-4xl mb-2">72°F</div>
 				<div>Partly Cloudy</div>
 			</>),
-			w: 2,
-			h: 2,
-			minW: 1,
-			minH: 1,
-			maxW: 3,
-			maxH: 3,
 		}),
 
 		simplePanel({
@@ -83,9 +96,9 @@ export default function Newtab() {
 			<div className="grid-parent" style={{ width: `${gridWidth}px` }}>
 				<MyGrid
 					width={gridWidth}
-					cols={6}
+					cols={8}
 					rowHeight={250}
-					compactType={null}
+					// compactType={null}
 					items={items}
 				/>
 			</div>
