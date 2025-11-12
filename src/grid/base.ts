@@ -13,7 +13,6 @@ export interface LayoutSize {
 }
 
 export interface WidgetGridPrefs {
-	className?: string | null;
 	w?: number | null;
 	h?: number | null;
 	minW?: number | null;
@@ -28,9 +27,4 @@ export interface LayoutPrefs extends WidgetGridPrefs {
 	i?: string | null;
 	x?: number | null;
 	y?: number | null;
-}
-
-export interface LayoutItem extends LayoutPrefs {
-	content?: React.ReactElement<any>;
-	element?: React.ReactElement<any>;
 }

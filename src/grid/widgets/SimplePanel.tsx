@@ -1,34 +1,37 @@
-import { LayoutItem, LayoutPrefs } from '@src/grid/base';
+import { Layout } from '@src/grid/layout';
+import { BaseWidget } from '@src/grid/widget';
+import { PartialNull } from '@src/utils';
+
+import './SimplePanel.css';
 
 
-interface SimplePanelProps {
+interface Params extends PartialNull<Layout.SizeAndLimits> {
 	title: string;
 	children?: React.ReactNode;
 }
 
 
-export function SimplePanelInner(props: SimplePanelProps) {
-	return (
-		<>
-			<h3 className="widget-title">{props.title}</h3>
-			<div className="widget-content">{props.children}</div>
-		</>
-	);
-}
+export class SimplePanel extends BaseWidget<Params, {}> {
+	static classId = 'simple-panel';
+	public params: Params;
 
-export function SimplePanel(props: SimplePanelProps) {
-	return (
-		<div className="widget-panel"><SimplePanelInner {...props} /></div>
-	);
-};
+	constructor(id: string, params: Params, state: {} | null) {
+		super(id, params, state);
+		this.params = params;
+	}
 
+	public gridPrefs(): PartialNull<Layout.SizeAndLimits> {
+		return this.params;
+	}
 
-export function simplePanel(props: SimplePanelProps & LayoutPrefs): LayoutItem {
-	let {className, title, children, ...layout} = props;
-	className = (className ? className + " " : "") + "widget-panel";
-	return {
-		className,
-		content: (<SimplePanelInner title={title}>{children}</SimplePanelInner>),
-		...layout,
+	public className(): string { return 'widget-panel'; }
+
+	public render(): React.ReactElement {
+		return (
+			<>
+				<h3 className="title">{this.params.title}</h3>
+				<div className="content">{this.params.children}</div>
+			</>
+		);
 	}
 }

@@ -1,72 +1,152 @@
 import React from "react";
 import GridLayout from "react-grid-layout";
 
-import { LayoutPos, LayoutSize, LayoutItem} from './base';
-import { keyFactory } from '@src/utils';
+import { PartialNull, keyFactory, clip } from '@src/utils';
 
 
-export function getLayoutItem(item: LayoutItem | React.ReactElement): LayoutItem {
-	if (React.isValidElement(item))
-		return {content: item, i: item.key};
+/* ---------------------------------------------------------------------------------------------- */
+/*                                              Types                                             */
+/* ---------------------------------------------------------------------------------------------- */
 
-	// Check presence of content + element properties
-	if (item.content != null && item.element != null)
-		throw new Error("LayoutItem cannot have both content and element property");
+export namespace Layout {
+	export interface Pos {
+		x: number;
+		y: number;
+	}
 
-	const elem = item.content || item.element;
-	if (elem == null)
-		throw new Error("LayoutItem must have content or element property");
+	export interface Size {
+		w: number;
+		h: number;
+	}
 
-	// Assign ID based on key
-	if (item.i == null) {
-		if (elem.key)
-			item = { ...item, i: elem.key as string };
-	} else if (React.isValidElement(item.element) && item.element.key && item.element.key != item.i)
-		throw new Error("LayoutItem.element.key must match LayoutItem.i where both are present");
+	export interface SizeLimits {
+		minW: number;
+		maxW: number | undefined;
+		minH: number;
+		maxH: number | undefined;
+	}
 
-	return item;
+	export type SizeAndLimits = Size & SizeLimits;
+	export type SizePos = Pos & Size;
+
+	export type GridItem = GridLayout.Layout;
+
+	export type GridItemOther = Pick<GridLayout.Layout, 'static' | 'isDraggable' | 'isResizable' | 'resizeHandles' | 'isBounded'>;
 }
 
 
-export function layoutFiller(columns: number): (initial: LayoutPos, size: LayoutSize) => LayoutPos {
+/* ---------------------------------------------------------------------------------------------- */
+/*                                            Utilities                                           */
+/* ---------------------------------------------------------------------------------------------- */
 
-	const filled: boolean[][] = [];
+export function completeSize(req: PartialNull<Layout.SizeAndLimits>): Layout.SizeAndLimits {
+	const minW = Math.max(req.minW ?? 1, 1);
+	const minH = Math.max(req.minH ?? 1, 1);
+	let maxW = req.maxW ?? undefined;
+	let maxH = req.maxH ?? undefined;
 
-	function makeRow(value: boolean = false) {
-		return new Array<boolean>(columns).fill(value);
+	if (maxW != null)
+		maxW = Math.max(maxW, minW)
+	if (maxH != null)
+		maxH = Math.max(maxH, minH)
+
+	const w = clip(req.w ?? 1, minW, maxW);
+	const h = clip(req.h ?? 1, minH, maxH);
+
+	return {w, h, minW, maxW, minH, maxH};
+}
+
+
+/**
+ * Maintains a record of which grid positions are filled and automatically places items in the
+ * next empty spot.
+ */
+export class LayoutFiller {
+
+	public readonly columns: number;
+	public filled: boolean[][];
+
+	constructor(columns: number) {
+		this.columns = columns;
+		this.filled = [];
 	}
 
-	return (initial: LayoutPos, size: LayoutSize) => {
-		let {x, y} = initial;
+	private addRow(filled: boolean): void {
+		this.filled.push(new Array<boolean>(this.columns).fill(filled));
+	}
+
+	/**
+	 * Check if a grid item can be fit in the given location.
+	 */
+	public fits(pos: Layout.Pos, size: Layout.Size): boolean {
+		if (pos.x < 0 || pos.y < 0 || pos.x + size.w > this.columns)
+			return false;
+
+		const maxRow = Math.min(this.filled.length, pos.y + size.h);
+
+		for (let row = pos.y; row < maxRow; row++)
+			for (let col = pos.x; col < pos.x + size.w; col++)
+				if (this.filled[row][col])
+					return false;
+
+		return true;
+	}
+
+	/**
+	 * Mark grid locations as filled.
+	 */
+	public fill(pos: Layout.Pos, size: Layout.Size = {w: 1, h: 1}): void {
+		// Add empty rows as needed
+		while (this.filled.length < pos.y + size.h)
+			this.addRow(false);
+
+		const minRow = Math.max(pos.y, 0);
+		const minCol = Math.max(pos.x, 0);
+		const maxRow = pos.y + size.h;
+		const maxCol = Math.min(pos.x + size.w, this.columns);
+
+		for (let row = minRow; row < maxRow; row++)
+			for (let col = minCol; col < maxCol; col++)
+				this.filled[row][col] = true;
+	}
+
+	public fillAll(items: Layout.SizePos[]): void {
+		for (const item of items)
+			this.fill(item, item);
+	}
+
+	public place(initial: PartialNull<Layout.Pos>, size: Layout.Size): Layout.Pos {
+		let x = initial.x ?? 1;
+		let y = initial.y ?? 1;
 
 		// Full width
-		if (size.w >= columns) {
+		if (size.w >= this.columns) {
 			console.log('w > columns');
 			// Use next completely empty row
-			if (y < filled.length)
-				y = filled.length;
+			if (y < this.filled.length)
+				y = this.filled.length;
 
 			// Add empty rows before
-			while (filled.length < y)
-				filled.push(makeRow(false));
+			while (this.filled.length < y)
+				this.addRow(false);
 
 			// Add filled rows
-			while (filled.length < y + size.h)
-				filled.push(makeRow(true));
+			while (this.filled.length < y + size.h)
+				this.addRow(true);
 
 			return {x: 0, y: y};
 		}
 
 		while (true) {
 			// Hit the rightmost limit, move to first column of next row
-			if (x > columns - size.w) {
+			if (x > this.columns - size.w) {
 				x = 0;
 				y++;
 			}
 
 			// Add empty rows as needed
-			while (filled.length < y + size.h)
-				filled.push(makeRow(false));
+			while (this.filled.length < y + size.h)
+				this.addRow(false);
 
 			// Check for overlaps
 			let ok = true;
@@ -74,7 +154,7 @@ export function layoutFiller(columns: number): (initial: LayoutPos, size: Layout
 			for (let i = 0; i < size.w; i++)
 			{
 				for (let j = 0; j < size.h; j++)
-					if (filled[y + j][x + i]) {
+					if (this.filled[y + j][x + i]) {
 						ok = false;
 						break
 					}
@@ -91,7 +171,7 @@ export function layoutFiller(columns: number): (initial: LayoutPos, size: Layout
 			// Ok, assign
 			for (let i = 0; i < size.w; i++)
 				for (let j = 0; j < size.h; j++)
-					filled[y + j][x + i] = true;
+					this.filled[y + j][x + i] = true;
 
 			return {x, y};
 		}
@@ -99,22 +179,22 @@ export function layoutFiller(columns: number): (initial: LayoutPos, size: Layout
 }
 
 
-export function buildLayout(columns: number, items: LayoutItem[]): ReactGridLayout.Layout[] {
-	const layout: ReactGridLayout.Layout[] = [];
+export function buildLayout(columns: number, items: Partial<Layout.GridItem>[]): Layout.GridItem[] {
+	const layout: Layout.GridItem[] = [];
 
 	const makeKey = keyFactory("item-", items.map(item => item.i));
-	const findPos = layoutFiller(columns);
+	const filler = new LayoutFiller(columns);
 
 	for (let item of items) {
-		const initialPos = {
+		const initialPos: Layout.Pos = {
 			x: item.x ?? 0,
 			y: item.y ?? 0,
 		};
-		const size = {
+		const size: Layout.Size = {
 			w: item.w ?? item.minW ?? 1,
 			h: item.h ?? item.minH ?? 1,
 		};
-		const pos = findPos(initialPos, size);
+		const pos = filler.place(initialPos, size);
 
 		layout.push({
 			i: item.i ?? makeKey(),

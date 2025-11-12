@@ -1,4 +1,11 @@
 
+/**
+ * Like Partial<T> but also allows fields to be null.
+ */
+export type PartialNull<T> = {
+	[P in keyof T]?: T[P] | null;
+};
+
 
 /**
  * Add CSS class names together.
@@ -43,4 +50,13 @@ export function keyFactory(prefix: string, initial?: Iterable<string | null | un
 		assignedKeys.add(key);
 		return key;
 	};
+}
+
+
+export function clip(value: number, min: number | null | undefined, max: number | null | undefined): number {
+	if (min != null && value < min)
+		value = min;
+	if (max != null && value > max)
+		value = max;
+	return value;
 }
