@@ -1,4 +1,5 @@
-import { LayoutItem, LayoutPrefs } from "../grid";
+import { LayoutItem, LayoutPrefs } from '@src/grid/base';
+
 
 interface SimplePanelProps {
 	title: string;

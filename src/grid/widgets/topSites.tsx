@@ -2,7 +2,7 @@
 
 import browser, { type TopSites } from "webextension-polyfill";
 
-import { LayoutItem, LayoutPrefs } from "../grid";
+import { LayoutItem, LayoutPrefs } from "../base";
 import { useEffect, useState } from "react";
 import { addClass } from "@src/utils";
 

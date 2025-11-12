@@ -1,7 +1,7 @@
-import { LayoutItem, LayoutPrefs } from "../grid";
+import { LayoutItem, LayoutPrefs } from "../base";
 import { addClass } from "@src/utils";
 
-import '@pages/newtab/widgets/iframe.css';
+import './iframe.css';
 
 
 export interface IFrameProps {

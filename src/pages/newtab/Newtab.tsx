@@ -1,8 +1,8 @@
-import { SimplePanel, simplePanel } from './widgets/SimplePanel';
-import { MyGrid, LayoutItem } from './grid';
-import { iframeWidget } from './widgets/iframe';
-import { topSitesWidget } from './widgets/topSites';
-
+import { SimplePanel, simplePanel } from '@src/grid/widgets/SimplePanel';
+import { LayoutItem } from '@src/grid/base';
+import { MyGrid } from '@src/grid/MyGrid';
+import { iframeWidget } from '@src/grid//widgets/iframe';
+import { topSitesWidget } from '@src/grid/widgets/topSites';
 
 import '@pages/newtab/custom.css';
 
