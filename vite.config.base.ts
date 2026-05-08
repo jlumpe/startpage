@@ -33,7 +33,7 @@ export const baseBuildOptions: BuildOptions = {
 export default defineConfig({
   plugins: [
     generateIcons('src/assets/icon.svg', 'public', [32, 128]),
-    // tailwindcss(),
+    tailwindcss(),
     tsconfigPaths(),
     react(),
     crxI18n({ localize, src: './src/locales' }),
