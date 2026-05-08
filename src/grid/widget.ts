@@ -1,7 +1,7 @@
 import React from "react";
 
 import { Layout, completeSize, LayoutFiller } from './layout';
-import { keyFactory, PartialNull } from '@src/utils';
+import { keyFactory, PartialNull } from '@src/lib/utils';
 
 
 export interface WidgetMetadata {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Layout } from '@src/grid/layout';
 import { BaseWidget } from '@src/grid/widget';
-import { PartialNull } from '@src/utils';
+import { PartialNull } from '@src/lib/utils';
 
 import './Counter.css';
 

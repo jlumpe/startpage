@@ -1,6 +1,6 @@
 import type { LayoutItem } from 'react-grid-layout';
 
-import { PartialNull, keyFactory, clip } from '@src/utils';
+import { PartialNull, keyFactory, clip } from '@src/lib/utils';
 
 
 /* ---------------------------------------------------------------------------------------------- */
