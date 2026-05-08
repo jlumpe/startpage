@@ -4,13 +4,18 @@ import { Layout, completeSize, LayoutFiller } from './layout';
 import { keyFactory, PartialNull } from '@src/utils';
 
 
+export interface WidgetMetadata {
+	readonly classId: string;
+	readonly displayName: string;
+	readonly description: string;
+}
+
+
 export abstract class BaseWidget<
 	Params extends object = object,
 	State extends object = object,
-	// RenderProps extends object = object,
 > {
-	/** Unique ID for widget type */
-	static classId: string;
+	static meta: WidgetMetadata;
 
 	/** Unique identifier for this widget instance */
 	public readonly id: string;
@@ -19,20 +24,13 @@ export abstract class BaseWidget<
 		this.id = id;
 	}
 
-	/* Not sure why this is typed weird */
-	public getClassId(): string {
-		return (this.constructor as any).classId;
+	public getMeta(): WidgetMetadata {
+		return (this.constructor as any).meta;
 	}
 
-	/* Enforce constant signature */
-	// public static create<P extends object, S extends object>(
-	// 	this: new(id: string, params: P, state: S | null) => BaseWidget<P, S>,
-	// 	id: string,
-	// 	params: P,
-	// 	state: S | null = null
-	// ): BaseWidget<P, S> {
-	// 	return new this(id, params, state);
-	// }
+	public getClassId(): string {
+		return this.getMeta().classId;
+	}
 
 	/**
 	 * CSS class name(s) for base widget element.
@@ -51,11 +49,24 @@ export abstract class BaseWidget<
 	public onDestroy(): void {
 	}
 
-	// public getRenderProps(): RenderProps {
-	// 	return {};
-	// }
-
 	public abstract render(): React.ReactElement;
+
+	/**
+	 * Serialize widget state for persistence.
+	 * Override if the widget has runtime state to save.
+	 */
+	public serializeState(): object | null {
+		return null;
+	}
+
+	/**
+	 * Serialize widget params for persistence.
+	 * Default passes params through (assumes JSON-serializable).
+	 * Override if params need transformation.
+	 */
+	public serializeParams(): object {
+		return {};
+	}
 }
 
 
@@ -65,23 +76,29 @@ export type WidgetState<W> = W extends BaseWidget<any, infer S> ? S : never;
 
 export interface WidgetConstructor<W extends BaseWidget = BaseWidget> {
 	new(id: string, params: WidgetParams<W>, state: WidgetState<W> | null): W;
-	// create(id: string, params: WidgetParams<W>, state: WidgetState<W>): W;
-	classId: string;
+	meta: WidgetMetadata;
 }
+
+/**
+ * Loose type for storing widget constructors in the registry
+ * without enforcing the exact params/state signature.
+ */
+export type WidgetClass = {
+	new(...args: any[]): BaseWidget;
+	meta: WidgetMetadata;
+};
 
 
 /**
- * Manages a collection of widgets
- * Handles lifecycle, state persistence, and batch operations
+ * Manages a collection of widgets.
+ * Handles lifecycle and layout placement.
  */
 export class WidgetManager {
 	private widgets: Map<string, BaseWidget> = new Map();
 	private makeId = keyFactory('widget-');
 	public layout: Layout.GridItem[] = [];
-	// private filler: LayoutFiller;
 
 	constructor(public readonly columns: number, public layoutDefaults: Layout.GridItemOther = {}) {
-		// this.filler = new LayoutFiller(this.columns);
 	}
 
 	public addWidget<W extends BaseWidget>(
@@ -97,12 +114,23 @@ export class WidgetManager {
 		this.widgets.set(id, widget);
 		this.layout.push(layout);
 
-		console.log('Added widget of type %s with ID %s', widgetType.classId, id);
+		return widget;
+	}
+
+	public addWidgetWithId<W extends BaseWidget>(
+		id: string,
+		widgetType: WidgetConstructor<W>,
+		params: WidgetParams<W>,
+		state: WidgetState<W> | null,
+		layoutItem: Layout.GridItem,
+	): W {
+		const widget = new widgetType(id, params, state);
+		this.widgets.set(id, widget);
+		this.layout.push(layoutItem);
 		return widget;
 	}
 
 	private getWidgetLayout(widget: BaseWidget, pos: Layout.Pos | null): Layout.GridItem {
-
 		pos ??= {x: 0, y: 0};
 		const size = completeSize(widget.gridPrefs());
 
@@ -118,19 +146,16 @@ export class WidgetManager {
 		if (!widget)
 			return;
 
-		console.log('Removing widget of type %s with ID %s', widget.getClassId(), id);
-
 		widget.onDestroy();
 		this.widgets.delete(id);
 
 		for (let i = 0; i < this.layout.length; i++)
-			if (this.layout[i].i == id)
+			if (this.layout[i].i == id) {
 				this.layout.splice(i, 1);
+				break;
+			}
 	}
 
-	/**
-	 * Get a widget by ID
-	 */
 	public getWidget<T extends BaseWidget = BaseWidget>(id: string): T {
 		const widget = this.widgets.get(id) as T;
 		if (!widget)
@@ -138,30 +163,18 @@ export class WidgetManager {
 		return widget;
 	}
 
-	/**
-	 * Get all registered widgets
-	 */
 	public getAllWidgets(): BaseWidget[] {
 		return Array.from(this.widgets.values());
 	}
 
-	/**
-	 * Get all widget IDs
-	 */
 	public getWidgetIds(): string[] {
 		return Array.from(this.widgets.keys());
 	}
 
-	/**
-	 * Check if a widget is registered
-	 */
 	public hasWidget(id: string): boolean {
 		return this.widgets.has(id);
 	}
 
-	/**
-	 * Get the count of registered widgets
-	 */
 	public getWidgetCount(): number {
 		return this.widgets.size;
 	}

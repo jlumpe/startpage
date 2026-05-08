@@ -19,6 +19,7 @@
   },
   "permissions": [
     "activeTab",
+    "storage",
     "topSites"
   ],
   "web_accessible_resources": [

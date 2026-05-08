@@ -1,6 +1,68 @@
-.widget-grid {
-	/* background-color: rgba(15, 15, 15, 0.5); */
+.widget-grid .react-grid-item {
+	overflow: hidden;
+	position: relative;
 }
 
-.widget-grid .react-grid-item {
+.widget-grid .react-grid-item.react-draggable-dragging {
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Widget body: fills the grid item, clips overflow */
+.widget-body {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+/* In edit mode, prevent interaction with widget contents */
+.widget-edit-overlay ~ .widget-body,
+.widget-body:has(~ .widget-edit-overlay) {
+	pointer-events: none;
+}
+
+/* Edit overlay: darkens/blurs content, acts as drag handle */
+.widget-edit-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	border-radius: inherit;
+	background: rgba(0, 0, 0, 0.35);
+	backdrop-filter: blur(2px);
+	cursor: grab;
+	display: flex;
+	align-items: flex-start;
+	justify-content: flex-end;
+	padding: 8px;
+}
+
+.widget-edit-overlay:active {
+	cursor: grabbing;
+}
+
+/* Remove button */
+.widget-remove-btn {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	border: none;
+	background: rgba(220, 50, 50, 0.85);
+	color: white;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0.8;
+	transition: opacity 0.15s, transform 0.15s;
+}
+
+.widget-remove-btn:hover {
+	opacity: 1;
+	transform: scale(1.1);
+}
+
+/* Resize handle sits above the overlay */
+.widget-grid .react-grid-item > .react-resizable-handle {
+	z-index: 10;
 }

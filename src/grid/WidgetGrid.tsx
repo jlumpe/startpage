@@ -10,38 +10,77 @@ import './WidgetGrid.css';
 export type WidgetConstruct<W extends BaseWidget = BaseWidget> = [WidgetConstructor<W>, WidgetParams<W>, Layout.Pos];
 
 
-interface WidgetGridProps extends GridLayout.ReactGridLayoutProps {
+interface WidgetGridProps extends Omit<GridLayout.ReactGridLayoutProps, 'children' | 'layout'> {
 	cols: number;
-	items: WidgetConstruct[];
+	manager: WidgetManager;
+	editMode?: boolean;
+	onLayoutChange?: (layout: Layout.GridItem[]) => void;
+	onRemoveWidget?: (id: string) => void;
 }
 
 
-function renderWidget(widget: BaseWidget, layout: Layout.GridItem): React.ReactElement {
-	const content = widget.render();
-	return (<div key={layout.i} className={widget.className() ?? ""}>{content}</div>);
+function renderWidget(
+	widget: BaseWidget,
+	layout: Layout.GridItem,
+	editMode: boolean,
+	onRemove?: (id: string) => void,
+): React.ReactElement {
+	return (
+		<div key={layout.i} className={widget.className() ?? ""}>
+			<div className="widget-body">
+				{widget.render()}
+			</div>
+			{editMode && (
+				<div className="widget-edit-overlay">
+					{onRemove && (
+						<button
+							className="widget-remove-btn"
+							onClick={() => onRemove(layout.i)}
+							aria-label="Remove widget"
+						>
+							&times;
+						</button>
+					)}
+				</div>
+			)}
+		</div>
+	);
 }
 
 
 export function WidgetGrid(props: WidgetGridProps) {
+	const { cols, manager, editMode = false, onLayoutChange, onRemoveWidget, ...rest } = props;
 
-	const {cols, items, ...rest} = props;
+	const layout = manager.layout.map(item => ({
+		...item,
+		isDraggable: editMode,
+		isResizable: editMode,
+	}));
 
-	const manager = new WidgetManager(props.cols);
-
-	for (const [wt, params, pos] of props.items) {
-		manager.addWidget(wt, params, null, pos);
-	}
-
-	const children = manager.layout.map((item, index) => {
+	const children = manager.layout.map((item) => {
 		const widget = manager.getWidget(item.i);
-		return renderWidget(widget, item);
+		return renderWidget(widget, item, editMode, onRemoveWidget);
 	});
+
+	const handleLayoutChange = React.useCallback((newLayout: GridLayout.Layout[]) => {
+		if (onLayoutChange) {
+			onLayoutChange(newLayout);
+		}
+		for (const item of newLayout) {
+			const widget = manager.getAllWidgets().find(w => w.id === item.i);
+			if (widget) {
+				widget.onResize({ w: item.w, h: item.h });
+			}
+		}
+	}, [manager, onLayoutChange]);
 
 	return (
 		<GridLayout
 			className="widget-grid"
-			layout={manager.layout}
+			layout={layout}
 			cols={cols}
+			draggableHandle=".widget-edit-overlay"
+			onLayoutChange={handleLayoutChange}
 			{...rest}
 		>
 			{children}

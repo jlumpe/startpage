@@ -1,0 +1,30 @@
+.widget-counter .widget-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.widget-counter .counter-value {
+	font-size: 3rem;
+	font-weight: 700;
+	color: white;
+	margin: 0.5rem 0;
+}
+
+.widget-counter .counter-btn {
+	padding: 0.5rem 1.5rem;
+	border-radius: 8px;
+	border: 1px solid rgba(59, 130, 246, 0.4);
+	background: rgba(59, 130, 246, 0.2);
+	color: white;
+	font-size: 1.1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+
+.widget-counter .counter-btn:hover {
+	background: rgba(59, 130, 246, 0.35);
+	border-color: rgba(59, 130, 246, 0.6);
+}

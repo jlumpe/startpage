@@ -1,11 +1,8 @@
 .react-grid-item.widget-panel {
 	background-color: var(--panel-background);
-	/* background-color: white; */
 	backdrop-filter: blur(25px);
-	border-radius: var(--panel-border-radius);;
-	padding: 1.5rem;
+	border-radius: var(--panel-border-radius);
 	border: 1px solid rgba(255, 255, 255, 0.2);
-	/* transition: box-shadow 0.2s ease; */
 
 	& > .react-resizable-handle:after {
 		border-right-color: var(--panel-resize-handle-color);
@@ -17,24 +14,22 @@
 		bottom: 5px;
 	}
 
-    &:hover {
-        /* transform: translateY(-4px); */
-        /* box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); */
-    }
+	.widget-body {
+		padding: 1.5rem;
+	}
 
-    .title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-        color: rgba(255, 255, 255, 0.9);
-        border-bottom: 2px solid rgba(255, 255, 255, 0.3);
-        padding-bottom: 0.5rem;
-    }
+	.title {
+		font-size: 1.25rem;
+		font-weight: 600;
+		margin-bottom: 1rem;
+		color: rgba(255, 255, 255, 0.9);
+		border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+		padding-bottom: 0.5rem;
+	}
 
-    .content {
-        font-size: 0.95rem;
-        line-height: 1.6;
-        color: rgba(255, 255, 255, 0.8);
-    }
-
+	.content {
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: rgba(255, 255, 255, 0.8);
+	}
 }

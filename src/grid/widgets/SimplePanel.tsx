@@ -7,12 +7,17 @@ import './SimplePanel.css';
 
 interface Params extends PartialNull<Layout.SizeAndLimits> {
 	title: string;
-	children?: React.ReactNode;
+	body?: string;
 }
 
 
 export class SimplePanel extends BaseWidget<Params, {}> {
-	static classId = 'simple-panel';
+	static meta = {
+		classId: 'simple-panel',
+		displayName: 'Simple Panel',
+		description: 'A panel with a title and text content.',
+	} as const;
+
 	public params: Params;
 
 	constructor(id: string, params: Params, state: {} | null) {
@@ -30,8 +35,21 @@ export class SimplePanel extends BaseWidget<Params, {}> {
 		return (
 			<>
 				<h3 className="title">{this.params.title}</h3>
-				<div className="content">{this.params.children}</div>
+				<div className="content">{this.params.body ?? ''}</div>
 			</>
 		);
+	}
+
+	public serializeParams(): object {
+		return {
+			title: this.params.title,
+			body: this.params.body ?? '',
+			w: this.params.w,
+			h: this.params.h,
+			minW: this.params.minW,
+			maxW: this.params.maxW,
+			minH: this.params.minH,
+			maxH: this.params.maxH,
+		};
 	}
 }

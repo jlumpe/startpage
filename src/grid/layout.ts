@@ -1,4 +1,3 @@
-import React from "react";
 import GridLayout from "react-grid-layout";
 
 import { PartialNull, keyFactory, clip } from '@src/utils';
