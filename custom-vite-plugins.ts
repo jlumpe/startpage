@@ -1,22 +1,28 @@
 import fs from 'fs';
 import { resolve } from 'path';
+import sharp from 'sharp';
 import type { PluginOption } from 'vite';
 
-// plugin to remove dev icons from prod build
-export function stripDevIcons (isDev: boolean) {
-  if (isDev) return null
-
+/**
+ * Generates PNG icons from an SVG source during the build.
+ * Runs in configResolved (before @crxjs/vite-plugin needs the files).
+ */
+export function generateIcons(svgPath: string, outputDir: string, sizes: number[]): PluginOption {
   return {
-    name: 'strip-dev-icons',
-    resolveId (source: string) {
-      return source === 'virtual-module' ? source : null
-    },
-    renderStart (outputOptions: any, inputOptions: any) {
-      const outDir = outputOptions.dir
-      fs.rm(resolve(outDir, 'dev-icon-32.png'), () => console.log(`Deleted dev-icon-32.png from prod build`))
-      fs.rm(resolve(outDir, 'dev-icon-128.png'), () => console.log(`Deleted dev-icon-128.png from prod build`))
+    name: 'generate-icons',
+    async configResolved() {
+      const svgBuffer = fs.readFileSync(resolve(__dirname, svgPath));
+      const outDir = resolve(__dirname, outputDir);
+      fs.mkdirSync(outDir, { recursive: true });
+
+      await Promise.all(sizes.map(size =>
+        sharp(svgBuffer)
+          .resize(size, size)
+          .png()
+          .toFile(resolve(outDir, `icon-${size}.png`))
+      ));
     }
-  }
+  };
 }
 
 // plugin to support i18n 

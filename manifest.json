@@ -21,14 +21,5 @@
     "activeTab",
     "storage",
     "topSites"
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "icon-128.png",
-        "icon-32.png"
-      ],
-      "matches": []
-    }
   ]
 }
