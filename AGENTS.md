@@ -64,7 +64,6 @@ Key difference: Chrome uses `background.service_worker` while Firefox uses `back
 TypeScript path aliases configured in `tsconfig.json`:
 - `@src/*` → `src/*`
 - `@assets/*` → `src/assets/*`
-- `@locales/*` → `src/locales/*`
 - `@pages/*` → `src/pages/*`
 
 ### Extension Pages Structure
@@ -88,7 +87,6 @@ The start page is built on a custom widget framework in `src/grid/`, layered on 
 
 Defined in `custom-vite-plugins.ts`:
 - `stripDevIcons` - Removes `dev-icon-32.png` / `dev-icon-128.png` from prod builds
-- `crxI18n` - Handles i18n locale files (disabled by default, set `localize: true` in `vite.config.base.ts`)
 
 ### Loading Extension for Testing
 
