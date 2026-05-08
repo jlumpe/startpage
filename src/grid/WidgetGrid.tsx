@@ -1,5 +1,5 @@
 import React from "react";
-import GridLayout from "react-grid-layout";
+import ReactGridLayout, { type Layout as RGLLayout } from "react-grid-layout";
 
 import { Layout } from './layout';
 import { BaseWidget, WidgetManager, WidgetConstructor, WidgetParams } from './widget';
@@ -10,8 +10,10 @@ import './WidgetGrid.css';
 export type WidgetConstruct<W extends BaseWidget = BaseWidget> = [WidgetConstructor<W>, WidgetParams<W>, Layout.Pos];
 
 
-interface WidgetGridProps extends Omit<GridLayout.ReactGridLayoutProps, 'children' | 'layout'> {
+interface WidgetGridProps {
+	width: number;
 	cols: number;
+	rowHeight?: number;
 	manager: WidgetManager;
 	editMode?: boolean;
 	onLayoutChange?: (layout: Layout.GridItem[]) => void;
@@ -49,22 +51,16 @@ function renderWidget(
 
 
 export function WidgetGrid(props: WidgetGridProps) {
-	const { cols, manager, editMode = false, onLayoutChange, onRemoveWidget, ...rest } = props;
-
-	const layout = manager.layout.map(item => ({
-		...item,
-		isDraggable: editMode,
-		isResizable: editMode,
-	}));
+	const { width, cols, rowHeight = 150, manager, editMode = false, onLayoutChange, onRemoveWidget } = props;
 
 	const children = manager.layout.map((item) => {
 		const widget = manager.getWidget(item.i);
 		return renderWidget(widget, item, editMode, onRemoveWidget);
 	});
 
-	const handleLayoutChange = React.useCallback((newLayout: GridLayout.Layout[]) => {
+	const handleLayoutChange = React.useCallback((newLayout: RGLLayout) => {
 		if (onLayoutChange) {
-			onLayoutChange(newLayout);
+			onLayoutChange(newLayout as unknown as Layout.GridItem[]);
 		}
 		for (const item of newLayout) {
 			const widget = manager.getAllWidgets().find(w => w.id === item.i);
@@ -75,15 +71,16 @@ export function WidgetGrid(props: WidgetGridProps) {
 	}, [manager, onLayoutChange]);
 
 	return (
-		<GridLayout
+		<ReactGridLayout
 			className="widget-grid"
-			layout={layout}
-			cols={cols}
-			draggableHandle=".widget-edit-overlay"
+			width={width}
+			layout={manager.layout}
+			gridConfig={{ cols, rowHeight }}
+			dragConfig={{ enabled: editMode, handle: '.widget-edit-overlay' }}
+			resizeConfig={{ enabled: editMode }}
 			onLayoutChange={handleLayoutChange}
-			{...rest}
 		>
 			{children}
-		</GridLayout>
+		</ReactGridLayout>
 	);
 }

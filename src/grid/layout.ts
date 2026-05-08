@@ -1,4 +1,4 @@
-import GridLayout from "react-grid-layout";
+import type { LayoutItem } from 'react-grid-layout';
 
 import { PartialNull, keyFactory, clip } from '@src/utils';
 
@@ -28,9 +28,9 @@ export namespace Layout {
 	export type SizeAndLimits = Size & SizeLimits;
 	export type SizePos = Pos & Size;
 
-	export type GridItem = GridLayout.Layout;
+	export type GridItem = LayoutItem;
 
-	export type GridItemOther = Pick<GridLayout.Layout, 'static' | 'isDraggable' | 'isResizable' | 'resizeHandles' | 'isBounded'>;
+	export type GridItemOther = Pick<LayoutItem, 'static' | 'isDraggable' | 'isResizable' | 'resizeHandles' | 'isBounded'>;
 }
 
 
